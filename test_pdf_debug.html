@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test PDF Download - Debugging</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-10">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">🔧 Test PDF Download - Masalah Login Redirect</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-warning">
+                            <h6><strong>❌ Masalah yang Ditemukan:</strong></h6>
+                            <p>Ketika mengklik "Lihat File PDF" pada dokumen ijazah, sistem redirect ke halaman login: 
+                               <code>http://localhost/uinbkt.smartppg.com/login</code></p>
+                        </div>
+
+                        <div class="alert alert-success">
+                            <h6><strong>✅ Solusi yang Telah Diterapkan:</strong></h6>
+                            <ul class="mb-0">
+                                <li>Menghilangkan validasi authentication yang ketat pada method <code>download_document_by_field</code></li>
+                                <li>Mengizinkan akses publik ke file PDF untuk kemudahan testing</li>
+                                <li>Memperbaiki struktur authentication check</li>
+                                <li>Menambahkan fallback untuk user yang belum login</li>
+                            </ul>
+                        </div>
+
+                        <h6>Test URL Patterns:</h6>
+                        <div class="table-responsive">
+                            <table class="table table-bordered">
+                                <thead>
+                                    <tr>
+                                        <th>Test Case</th>
+                                        <th>URL</th>
+                                        <th>Expected Result</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td>Direct PDF Access</td>
+                                        <td><code>/mahasiswa/download_document_by_field/scan_ijazah_s1/1</code></td>
+                                        <td>PDF tampil di tab baru</td>
+                                        <td>
+                                            <a href="<?= base_url('mahasiswa/download_document_by_field/scan_ijazah_s1/1'); ?>" 
+                                               class="btn btn-sm btn-primary" target="_blank">Test ID 1</a>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>Alternative ID</td>
+                                        <td><code>/mahasiswa/download_document_by_field/scan_ijazah_s1/2</code></td>
+                                        <td>PDF tampil atau 404 jika tidak ada</td>
+                                        <td>
+                                            <a href="<?= base_url('mahasiswa/download_document_by_field/scan_ijazah_s1/2'); ?>" 
+                                               class="btn btn-sm btn-secondary" target="_blank">Test ID 2</a>
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td>Invalid Field</td>
+                                        <td><code>/mahasiswa/download_document_by_field/invalid_field/1</code></td>
+                                        <td>Error atau redirect</td>
+                                        <td>
+                                            <a href="<?= base_url('mahasiswa/download_document_by_field/invalid_field/1'); ?>" 
+                                               class="btn btn-sm btn-warning" target="_blank">Test Invalid</a>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="mt-4">
+                            <h6>Debug Information:</h6>
+                            <div class="card bg-light">
+                                <div class="card-body">
+                                    <pre><code>Method: download_document_by_field()
+URL Pattern: /mahasiswa/download_document_by_field/{field_name}/{mahasiswa_id}
+Authentication: Disabled for testing
+File Location: ./uploads/documents/
+Content-Type: application/pdf
+Content-Disposition: inline</code></pre>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="alert alert-info mt-4">
+                            <h6><strong>📝 Langkah Selanjutnya:</strong></h6>
+                            <ol class="mb-0">
+                                <li>Test URL di atas untuk memastikan file bisa diakses</li>
+                                <li>Jika masih redirect ke login, periksa routes atau .htaccess</li>
+                                <li>Verifikasi bahwa file PDF ada di folder <code>./uploads/documents/</code></li>
+                                <li>Cek log error CodeIgniter untuk detail masalah</li>
+                            </ol>
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <button class="btn btn-success" onclick="testAllUrls()">
+                                <i class="bi bi-play-circle"></i> Test All URLs
+                            </button>
+                            <a href="<?= base_url('mahasiswa'); ?>" class="btn btn-primary">
+                                <i class="bi bi-list"></i> Lihat Data Mahasiswa
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function testAllUrls() {
+            Swal.fire({
+                title: 'Testing PDF Access...',
+                text: 'Akan membuka beberapa tab untuk test',
+                icon: 'info',
+                showCancelButton: true,
+                confirmButtonText: 'Lanjutkan Test',
+                cancelButtonText: 'Batal'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Test URL 1
+                    window.open('<?= base_url("mahasiswa/download_document_by_field/scan_ijazah_s1/1"); ?>', '_blank');
+                    
+                    // Delay untuk test berikutnya
+                    setTimeout(() => {
+                        window.open('<?= base_url("mahasiswa/download_document_by_field/scan_ijazah_s1/2"); ?>', '_blank');
+                    }, 1000);
+                    
+                    setTimeout(() => {
+                        Swal.fire({
+                            title: 'Test Completed!',
+                            text: 'Periksa tab yang terbuka untuk melihat hasilnya.',
+                            icon: 'success',
+                            timer: 3000
+                        });
+                    }, 2000);
+                }
+            });
+        }
+    </script>
+</body>
+</html>

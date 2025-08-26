@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Validasi Google Drive URL</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Test Validasi URL Google Drive</h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-4">
+                            <h6 class="fw-bold text-success">Contoh URL yang VALID:</h6>
+                            <ul class="list-group list-group-flush">
+                                <li class="list-group-item"><code>https://drive.google.com/file/d/1abc123/view</code></li>
+                                <li class="list-group-item"><code>http://drive.google.com/drive/folders/1SwCNMNy83VH6b9fX-SGpsvgu3Lqqysrl?usp=sharing</code></li>
+                                <li class="list-group-item"><code>https://docs.google.com/document/d/1abc123/edit</code></li>
+                                <li class="list-group-item"><code>https://drive.google.com/open?id=1abc123</code></li>
+                            </ul>
+                        </div>
+
+                        <form id="testForm">
+                            <div class="mb-3">
+                                <label for="test_url" class="form-label">Test URL Google Drive</label>
+                                <input type="url" class="form-control" name="test_url" id="test_url" 
+                                       placeholder="Masukkan URL Google Drive untuk ditest..."
+                                       value="http://drive.google.com/drive/folders/1SwCNMNy83VH6b9fX-SGpsvgu3Lqqysrl?usp=sharing">
+                                <div class="form-text">URL contoh dari user sudah diisi, coba validasi atau ganti dengan URL lain</div>
+                            </div>
+
+                            <button type="button" class="btn btn-primary" onclick="testValidation()">Test Validasi</button>
+                            <button type="button" class="btn btn-secondary" onclick="clearUrl()">Clear</button>
+                        </form>
+
+                        <div class="mt-4">
+                            <h6 class="fw-bold">Hasil Test:</h6>
+                            <div id="result" class="alert" style="display: none;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function validateGoogleDriveUrl(url) {
+            if (!url.trim()) {
+                return { valid: false, message: 'URL tidak boleh kosong' };
+            }
+
+            // Pattern yang lebih fleksibel untuk Google Drive URLs
+            // Mendukung: http/https, drive.google.com, docs.google.com
+            const basicPattern = /^https?:\/\/(drive|docs)\.google\.com\//;
+
+            if (!basicPattern.test(url)) {
+                return { 
+                    valid: false, 
+                    message: 'URL harus berupa link Google Drive yang valid (drive.google.com atau docs.google.com)'
+                };
+            }
+
+            return { valid: true, message: 'URL Google Drive valid!' };
+        }
+
+        function testValidation() {
+            const input = document.getElementById('test_url');
+            const url = input.value.trim();
+            const result = validateGoogleDriveUrl(url);
+            
+            showResult(result, url);
+
+            if (result.valid) {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'URL Valid!',
+                    text: result.message,
+                    timer: 2000,
+                    showConfirmButton: false
+                });
+                input.classList.remove('is-invalid');
+                input.classList.add('is-valid');
+            } else {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'URL Tidak Valid',
+                    text: result.message,
+                    confirmButtonText: 'OK'
+                });
+                input.classList.remove('is-valid');
+                input.classList.add('is-invalid');
+            }
+        }
+
+        function showResult(result, url) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.style.display = 'block';
+            
+            if (result.valid) {
+                resultDiv.className = 'alert alert-success';
+                resultDiv.innerHTML = `
+                    <strong>✅ VALID</strong><br>
+                    <strong>URL:</strong> ${url}<br>
+                    <strong>Status:</strong> ${result.message}
+                `;
+            } else {
+                resultDiv.className = 'alert alert-danger';
+                resultDiv.innerHTML = `
+                    <strong>❌ TIDAK VALID</strong><br>
+                    <strong>URL:</strong> ${url}<br>
+                    <strong>Error:</strong> ${result.message}
+                `;
+            }
+        }
+
+        function clearUrl() {
+            const input = document.getElementById('test_url');
+            input.value = '';
+            input.classList.remove('is-valid', 'is-invalid');
+            document.getElementById('result').style.display = 'none';
+        }
+
+        // Test beberapa URL saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', function() {
+            const testUrls = [
+                'http://drive.google.com/drive/folders/1SwCNMNy83VH6b9fX-SGpsvgu3Lqqysrl?usp=sharing',
+                'https://drive.google.com/file/d/1abc123/view',
+                'https://docs.google.com/document/d/1abc123/edit',
+                'https://drive.google.com/open?id=1abc123',
+                'https://example.com/invalid',
+                'not-a-url'
+            ];
+
+            console.log('=== Test Validasi Google Drive URLs ===');
+            testUrls.forEach(url => {
+                const result = validateGoogleDriveUrl(url);
+                console.log(`${result.valid ? '✅' : '❌'} ${url} -> ${result.message}`);
+            });
+        });
+
+        // Auto test dengan URL dari user saat halaman dimuat
+        window.onload = function() {
+            setTimeout(() => {
+                testValidation();
+            }, 500);
+        };
+    </script>
+</body>
+</html>

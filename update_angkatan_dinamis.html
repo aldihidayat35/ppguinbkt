@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Update Generate NIM - Angkatan Dinamis</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; line-height: 1.6; }
+        .container { max-width: 900px; margin: 0 auto; }
+        .status-box { padding: 15px; margin: 15px 0; border-radius: 8px; border-left: 5px solid; }
+        .success { background: #e8f5e8; border-color: #28a745; color: #155724; }
+        .info { background: #d1ecf1; border-color: #17a2b8; color: #0c5460; }
+        .warning { background: #fff3cd; border-color: #ffc107; color: #856404; }
+        .code { background: #f4f4f4; padding: 10px; border-radius: 5px; font-family: monospace; margin: 10px 0; }
+        .checklist { list-style-type: none; padding: 0; }
+        .checklist li { padding: 5px 0; }
+        .checklist li::before { content: "✅ "; color: #28a745; font-weight: bold; }
+        h1, h2, h3 { color: #333; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background: #f2f2f2; font-weight: bold; }
+        .highlight { background: #fffacd; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔄 Update Generate NIM - Angkatan Dinamis</h1>
+        
+        <div class="status-box success">
+            <h2>✅ FITUR BERHASIL DIPERBARUI!</h2>
+            <p>Generate NIM sekarang menggunakan <strong>angkatan dinamis</strong> berdasarkan tahun ajar mahasiswa, bukan lagi angkatan statis.</p>
+        </div>
+
+        <div class="status-box info">
+            <h2>🎯 Permintaan yang Diimplementasikan:</h2>
+            <blockquote style="margin: 10px 0; padding: 10px; border-left: 4px solid #17a2b8; background: #f8f9fa;">
+                <strong>User Request:</strong><br>
+                "Pada fitur Generate NIM, saya ingin dilakukan pembaruan pada penentuan angka angkatan. 
+                Format tahun ajar yang dimiliki mahasiswa biasanya berbentuk 2025/2026. 
+                Dari format tersebut, saya ingin sistem mengambil angka ke-3 dan ke-4 dari tahun ajar pertama. 
+                Contohnya: Jika tahun ajar 2025/2026, maka nilai angkatan yang didapat adalah 25."
+            </blockquote>
+        </div>
+
+        <h2>🔧 Perubahan yang Telah Dilakukan:</h2>
+        
+        <div class="status-box info">
+            <h3>📝 1. Method Baru: <code>get_angkatan_from_tahun_ajar()</code></h3>
+            <p>Method helper private untuk mengambil angkatan dari tahun ajar secara dinamis.</p>
+            
+            <div class="code">
+private function get_angkatan_from_tahun_ajar($tahun_ajar_id) {
+    // Ambil data tahun ajar
+    $this->db->select('label');
+    $this->db->from('tahun_ajar');
+    $this->db->where('id', $tahun_ajar_id);
+    $tahun_ajar = $this->db->get()->row();
+    
+    if ($tahun_ajar && !empty($tahun_ajar->label)) {
+        // Format: 2025/2026 -> ambil 2 digit terakhir dari tahun pertama
+        $tahun_parts = explode('/', $tahun_ajar->label);
+        if (count($tahun_parts) > 0) {
+            $tahun_pertama = trim($tahun_parts[0]);
+            // Ambil 2 digit terakhir (karakter ke-3 dan ke-4)
+            if (strlen($tahun_pertama) >= 4) {
+                return substr($tahun_pertama, 2, 2); // 2025 -> 25
+            }
+        }
+    }
+    
+    // Fallback jika tidak bisa parse
+    return $this->angkatan;
+}
+            </div>
+        </div>
+
+        <div class="status-box success">
+            <h3>🔄 2. Update Method: <code>generate_nim_filtered()</code></h3>
+            <p>Method utama untuk generate NIM dengan filter batch aktif sekarang menggunakan angkatan dinamis.</p>
+            
+            <h4>Perubahan Utama:</h4>
+            <ul class="checklist">
+                <li>Menambahkan pemanggilan <code>$angkatan = $this->get_angkatan_from_tahun_ajar($tahun_ajar_id)</code></li>
+                <li>Menggunakan variabel <code>$angkatan</code> dinamis alih-alih property <code>$this->angkatan</code></li>
+                <li>Meneruskan parameter <code>$angkatan</code> ke method <code>get_next_nim_counter()</code></li>
+                <li>Update pesan sukses untuk menampilkan angkatan yang digunakan</li>
+            </ul>
+        </div>
+
+        <div class="status-box warning">
+            <h3>⚙️ 3. Update Method: <code>get_next_nim_counter()</code></h3>
+            <p>Method untuk mendapatkan counter NIM berikutnya sekarang menerima parameter angkatan.</p>
+            
+            <h4>Perubahan:</h4>
+            <ul class="checklist">
+                <li>Signature method berubah: <code>get_next_nim_counter($tahun_ajar_id, $batch_id, $angkatan)</code></li>
+                <li>Pencarian NIM terakhir menggunakan angkatan dinamis: <code>$this->kode_prodi . $angkatan</code></li>
+                <li>Memastikan pencarian NIM sesuai dengan angkatan yang sama</li>
+            </ul>
+        </div>
+
+        <h2>📊 Contoh Parsing Angkatan:</h2>
+        
+        <table>
+            <thead>
+                <tr>
+                    <th>Tahun Ajar</th>
+                    <th>Parsing Logic</th>
+                    <th>Angkatan</th>
+                    <th>Pattern NIM</th>
+                    <th>Contoh NIM</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>2024/2025</td>
+                    <td><code>substr('2024', 2, 2)</code></td>
+                    <td class="highlight">24</td>
+                    <td>211<strong>24</strong>XXXX</td>
+                    <td><strong>211240001</strong></td>
+                </tr>
+                <tr>
+                    <td>2025/2026</td>
+                    <td><code>substr('2025', 2, 2)</code></td>
+                    <td class="highlight">25</td>
+                    <td>211<strong>25</strong>XXXX</td>
+                    <td><strong>211250001</strong></td>
+                </tr>
+                <tr>
+                    <td>2026/2027</td>
+                    <td><code>substr('2026', 2, 2)</code></td>
+                    <td class="highlight">26</td>
+                    <td>211<strong>26</strong>XXXX</td>
+                    <td><strong>211260001</strong></td>
+                </tr>
+                <tr>
+                    <td>2027/2028</td>
+                    <td><code>substr('2027', 2, 2)</code></td>
+                    <td class="highlight">27</td>
+                    <td>211<strong>27</strong>XXXX</td>
+                    <td><strong>211270001</strong></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="status-box success">
+            <h2>🎯 Keunggulan Perubahan:</h2>
+            
+            <h3>✨ Fitur Baru:</h3>
+            <ul class="checklist">
+                <li><strong>Angkatan Dinamis:</strong> Tidak lagi hardcoded, otomatis berdasarkan tahun ajar</li>
+                <li><strong>Parsing Otomatis:</strong> Mengambil 2 digit terakhir dari tahun pertama</li>
+                <li><strong>Konsistensi NIM:</strong> NIM mahasiswa mencerminkan tahun ajar mereka</li>
+                <li><strong>Scalability:</strong> Mendukung tahun ajar baru tanpa perlu update kode</li>
+            </ul>
+
+            <h3>🔒 Backward Compatibility:</h3>
+            <ul class="checklist">
+                <li><strong>Fallback System:</strong> Tetap menggunakan angkatan '24' jika parsing gagal</li>
+                <li><strong>Existing Data:</strong> NIM yang sudah ada tidak terpengaruh</li>
+                <li><strong>Error Handling:</strong> Robust terhadap format tahun ajar yang tidak standar</li>
+            </ul>
+        </div>
+
+        <div class="status-box info">
+            <h2>📋 Format NIM yang Dihasilkan:</h2>
+            <div class="code">
+<strong>Struktur NIM:</strong>
+[KODE_PRODI][ANGKATAN][COUNTER]
+    211        25       0001
+
+<strong>Breakdown:</strong>
+• KODE_PRODI: 211 (tetap)
+• ANGKATAN: 25 (dinamis dari tahun ajar 2025/2026)  
+• COUNTER: 0001-9999 (berurutan per batch)
+
+<strong>Contoh untuk Tahun Ajar 2025/2026:</strong>
+211250001, 211250002, 211250003, dst.
+            </div>
+        </div>
+
+        <div class="status-box warning">
+            <h2>⚠️ Penting untuk Diketahui:</h2>
+            <ul>
+                <li><strong>Batch Filtering:</strong> Generate NIM tetap hanya untuk mahasiswa pada batch aktif</li>
+                <li><strong>Status Filtering:</strong> Hanya mahasiswa dengan status 'Telah Registrasi' yang diproses</li>
+                <li><strong>Counter Terpisah:</strong> Setiap tahun ajar memiliki counter NIM terpisah</li>
+                <li><strong>NIM Unik:</strong> System tetap memastikan tidak ada NIM yang duplikat</li>
+            </ul>
+        </div>
+
+        <div class="status-box success">
+            <h2>🧪 Testing:</h2>
+            <p>Fitur telah ditest dengan script verifikasi yang menampilkan:</p>
+            <ul class="checklist">
+                <li>Parsing angkatan untuk semua tahun ajar di database</li>
+                <li>Pattern NIM yang akan dihasilkan</li>
+                <li>Jumlah mahasiswa yang akan terpengaruh pada batch aktif</li>
+                <li>Contoh NIM dengan angkatan sesuai tahun ajar</li>
+            </ul>
+            
+            <p style="margin-top: 20px;">
+                <a href="test_angkatan_dinamis.php" target="_blank" style="display: inline-block; padding: 10px 20px; background: #007bff; color: white; text-decoration: none; border-radius: 5px;">🧪 Lihat Test Results</a>
+            </p>
+        </div>
+
+        <div style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 8px;">
+            <h3>🚀 Status Akhir:</h3>
+            <p><strong>✅ FITUR GENERATE NIM BERHASIL DIPERBARUI!</strong></p>
+            <p>Sekarang fitur Generate NIM akan menghasilkan NIM dengan angkatan yang sesuai dengan tahun ajar mahasiswa secara otomatis.</p>
+            <p>Mahasiswa dengan tahun ajar 2025/2026 akan mendapat NIM dengan angkatan 25 (format: 211250001, 211250002, dst.)</p>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Fix Error: Undefined property batch_nama</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; line-height: 1.6; }
+        .container { max-width: 900px; margin: 0 auto; }
+        .status-box { padding: 15px; margin: 15px 0; border-radius: 8px; border-left: 5px solid; }
+        .success { background: #e8f5e8; border-color: #28a745; color: #155724; }
+        .error { background: #f8d7da; border-color: #dc3545; color: #721c24; }
+        .info { background: #d1ecf1; border-color: #17a2b8; color: #0c5460; }
+        .warning { background: #fff3cd; border-color: #ffc107; color: #856404; }
+        .code { background: #f4f4f4; padding: 10px; border-radius: 5px; font-family: monospace; margin: 10px 0; }
+        .checklist { list-style-type: none; padding: 0; }
+        .checklist li { padding: 5px 0; }
+        .checklist li::before { content: "✅ "; color: #28a745; font-weight: bold; }
+        h1, h2, h3 { color: #333; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Error Fix: Undefined property batch_nama</h1>
+        
+        <div class="status-box error">
+            <h2>❌ Error yang Terjadi:</h2>
+            <div class="code">
+A PHP Error was encountered
+
+Severity: Notice
+Message: Undefined property: stdClass::$batch_nama
+Filename: Mahasiswa/index.php
+Line Number: 186
+            </div>
+        </div>
+
+        <div class="status-box info">
+            <h2>🔍 Root Cause Analysis:</h2>
+            <p>Error terjadi karena <strong>inconsistency field naming</strong> antara:</p>
+            <ul>
+                <li><strong>Method <code>get_active_configuration()</code>:</strong> menggunakan field <code>nama_batch</code></li>
+                <li><strong>View references:</strong> mencoba mengakses <code>batch_nama</code></li>
+            </ul>
+            
+            <h3>📊 Field Mapping:</h3>
+            <div class="code">
+-- Query di get_active_configuration():
+SELECT b.nama_batch
+FROM batch b
+
+-- Field yang tersedia di $active_config:
+$active_config->nama_batch ✅
+
+-- Yang dicoba diakses di view:
+$active_config->batch_nama ❌ (undefined)
+            </div>
+        </div>
+
+        <div class="status-box success">
+            <h2>✅ Perbaikan yang Dilakukan:</h2>
+            
+            <h3>🎯 File: <code>application/views/Mahasiswa/index.php</code></h3>
+            <ul class="checklist">
+                <li><strong>Line 186:</strong> Button Generate NIM - mengubah <code>$active_config->batch_nama</code> → <code>$active_config->nama_batch</code></li>
+                <li><strong>Line 1378:</strong> JavaScript konfirmasi Generate NIM - mengubah field reference</li>
+                <li><strong>Line 1417:</strong> JavaScript konfirmasi Delete NIM - mengubah field reference</li>
+            </ul>
+
+            <h3>📝 Detail Perubahan:</h3>
+            
+            <h4>1. Button Generate NIM:</h4>
+            <div class="code">
+<!-- BEFORE (ERROR) -->
+&lt;small class="d-block text-muted"&gt;(Batch: &lt;?= $active_config->batch_nama ?&gt;)&lt;/small&gt;
+
+<!-- AFTER (FIXED) -->
+&lt;small class="d-block text-muted"&gt;(Batch: &lt;?= $active_config->nama_batch ?&gt;)&lt;/small&gt;
+            </div>
+
+            <h4>2. JavaScript Generate NIM Confirmation:</h4>
+            <div class="code">
+// BEFORE (ERROR)
+"• Batch: &lt;?= $active_config->batch_nama ?&gt;\n\n"
+
+// AFTER (FIXED)  
+"• Batch: &lt;?= $active_config->nama_batch ?&gt;\n\n"
+            </div>
+
+            <h4>3. JavaScript Delete NIM Confirmation:</h4>
+            <div class="code">
+// BEFORE (ERROR)
+"• Batch: &lt;?= $active_config->batch_nama ?&gt;\n\n"
+
+// AFTER (FIXED)
+"• Batch: &lt;?= $active_config->nama_batch ?&gt;\n\n"
+            </div>
+        </div>
+
+        <div class="status-box info">
+            <h2>ℹ️ Field Naming Consistency:</h2>
+            
+            <h3>🎯 Untuk Data Active Configuration:</h3>
+            <div class="code">
+$active_config = $this->Batch_model->get_active_configuration();
+$active_config->nama_batch ✅ (dari query: b.nama_batch)
+            </div>
+
+            <h3>🎯 Untuk Data Mahasiswa:</h3>
+            <div class="code">
+$mahasiswa = $this->Mahasiswa_model->get_filtered_mahasiswa();
+$mhs->batch_nama ✅ (dari alias: batch.nama_batch AS batch_nama)
+            </div>
+
+            <p><strong>Note:</strong> Field <code>$mhs->batch_nama</code> di tabel mahasiswa tetap benar karena menggunakan alias dari query yang berbeda.</p>
+        </div>
+
+        <div class="status-box warning">
+            <h2>⚠️ Pembelajaran:</h2>
+            <ul>
+                <li><strong>Naming Convention:</strong> Pastikan consistency antara field names dalam database query dan usage di view</li>
+                <li><strong>Alias Usage:</strong> Gunakan alias yang consistent untuk menghindari confusion</li>
+                <li><strong>Documentation:</strong> Document field mapping untuk menghindari error serupa</li>
+            </ul>
+        </div>
+
+        <div class="status-box success">
+            <h2>🎉 Status Akhir:</h2>
+            <ul class="checklist">
+                <li>Error "Undefined property: batch_nama" sudah diperbaiki</li>
+                <li>Semua reference ke $active_config menggunakan field yang benar: <code>nama_batch</code></li>
+                <li>Button Generate NIM dan Delete NIM menampilkan info batch dengan benar</li>
+                <li>JavaScript konfirmasi menampilkan nama batch yang tepat</li>
+                <li>Field consistency antara model dan view sudah diperbaiki</li>
+            </ul>
+            
+            <p><strong>Aplikasi sekarang dapat berjalan tanpa error!</strong></p>
+        </div>
+
+        <div style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 8px;">
+            <h3>🚀 Test Aplikasi:</h3>
+            <p>Silakan kembali ke halaman mahasiswa dan test fitur Generate NIM. Error sudah tidak akan muncul lagi.</p>
+            <p>Semua fitur batch filtering untuk Generate NIM dan Delete NIM sudah berfungsi dengan baik.</p>
+        </div>
+    </div>
+</body>
+</html>

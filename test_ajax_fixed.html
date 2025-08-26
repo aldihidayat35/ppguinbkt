@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Update Status Massal - Fixed</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .container { max-width: 800px; margin: 0 auto; }
+        .btn { padding: 10px 20px; margin: 5px; border: none; border-radius: 5px; cursor: pointer; }
+        .btn-primary { background: #007bff; color: white; }
+        .btn-success { background: #28a745; color: white; }
+        .btn-warning { background: #ffc107; color: black; }
+        .status-box { padding: 15px; margin: 10px 0; border-radius: 5px; border-left: 5px solid; }
+        .success { background: #e8f5e8; border-color: #28a745; }
+        .warning { background: #fff3cd; border-color: #ffc107; }
+        .error { background: #f8d7da; border-color: #dc3545; }
+        .info { background: #d1ecf1; border-color: #17a2b8; }
+        select, input { padding: 8px; margin: 5px; border: 1px solid #ccc; border-radius: 4px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>🧪 Test Update Status Massal - Fixed Version</h2>
+        
+        <div class="status-box info">
+            <strong>📋 Test Scenario:</strong><br>
+            1. Pilih status baru untuk update massal<br>
+            2. Klik tombol test untuk menjalankan AJAX call<br>
+            3. Lihat response apakah sudah menampilkan notifikasi sukses yang benar
+        </div>
+
+        <div style="margin: 20px 0;">
+            <label for="test-status"><strong>Pilih Status Baru:</strong></label><br>
+            <select id="test-status" style="width: 200px;">
+                <option value="">-- Pilih Status --</option>
+                <option value="menunggu validasi">Menunggu Validasi</option>
+                <option value="Proses Penilaian">Proses Penilaian</option>
+                <option value="data ditolak">Data Ditolak</option>
+                <option value="Belum Mendaftar">Sudah Divalidasi</option>
+            </select>
+        </div>
+
+        <div style="margin: 20px 0;">
+            <button id="btn-test-ajax" class="btn btn-primary">🚀 Test AJAX Call</button>
+            <button id="btn-check-data" class="btn btn-success">📊 Check Current Data</button>
+            <button id="btn-reset-test" class="btn btn-warning">🔄 Reset Test Data</button>
+        </div>
+
+        <div id="test-results" style="margin-top: 20px;"></div>
+        
+        <div class="status-box warning">
+            <strong>⚠️ Note:</strong> Ini adalah halaman test. Update akan mempengaruhi data sebenarnya hanya pada batch yang aktif.
+        </div>
+    </div>
+
+    <script>
+    $(document).ready(function() {
+        // Test AJAX call
+        $('#btn-test-ajax').click(function() {
+            var statusBaru = $('#test-status').val();
+            
+            if (!statusBaru) {
+                Swal.fire('Error!', 'Silakan pilih status baru terlebih dahulu.', 'error');
+                return;
+            }
+            
+            $('#test-results').html('<div class="status-box info">🔄 Testing AJAX call...</div>');
+            
+            // Show loading
+            Swal.fire({
+                title: 'Testing AJAX...',
+                text: 'Sedang menguji fungsi update status massal',
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+            
+            $.ajax({
+                url: "mahasiswa/update_status_massal",
+                type: "POST",
+                data: {
+                    status: statusBaru
+                },
+                dataType: "json",
+                success: function(response) {
+                    Swal.close();
+                    
+                    if (response.success) {
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Test Berhasil! ✅',
+                            text: response.message,
+                            confirmButtonText: 'OK'
+                        });
+                        
+                        $('#test-results').html(`
+                            <div class="status-box success">
+                                <strong>✅ AJAX SUCCESS - Response Valid!</strong><br>
+                                <strong>Message:</strong> ${response.message}<br>
+                                <strong>Affected Count:</strong> ${response.affected_count || 'N/A'}<br>
+                                <strong>Validator:</strong> ${response.validator || 'N/A'}<br>
+                                <pre>${JSON.stringify(response, null, 2)}</pre>
+                            </div>
+                        `);
+                    } else {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Test Error',
+                            text: response.message,
+                            confirmButtonText: 'OK'
+                        });
+                        
+                        $('#test-results').html(`
+                            <div class="status-box error">
+                                <strong>❌ AJAX SUCCESS but Logic Error:</strong><br>
+                                <strong>Message:</strong> ${response.message}<br>
+                                <pre>${JSON.stringify(response, null, 2)}</pre>
+                            </div>
+                        `);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    Swal.close();
+                    
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'AJAX Error - Masalah Belum Teratasi!',
+                        text: 'Masih ada masalah dengan response server',
+                        confirmButtonText: 'OK'
+                    });
+                    
+                    $('#test-results').html(`
+                        <div class="status-box error">
+                            <strong>❌ AJAX ERROR - Masalah di Server/Response!</strong><br>
+                            <strong>Status:</strong> ${status}<br>
+                            <strong>Error:</strong> ${error}<br>
+                            <strong>HTTP Status:</strong> ${xhr.status}<br>
+                            <strong>Response Text:</strong><br>
+                            <pre>${xhr.responseText}</pre>
+                        </div>
+                    `);
+                }
+            });
+        });
+        
+        // Check current data
+        $('#btn-check-data').click(function() {
+            $('#test-results').html('<div class="status-box info">📊 Checking current data...</div>');
+            
+            $.get('test_update_status_massal.php', function(data) {
+                $('#test-results').html(`
+                    <div class="status-box info">
+                        <strong>📊 Current Data Status:</strong><br>
+                        <iframe src="test_update_status_massal.php" width="100%" height="400" style="border: 1px solid #ccc; border-radius: 5px;"></iframe>
+                    </div>
+                `);
+            });
+        });
+        
+        // Reset test
+        $('#btn-reset-test').click(function() {
+            $('#test-results').html('');
+            $('#test-status').val('');
+            Swal.fire('Reset!', 'Test area sudah direset.', 'info');
+        });
+    });
+    </script>
+</body>
+</html>

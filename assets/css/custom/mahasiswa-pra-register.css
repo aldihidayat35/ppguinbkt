@@ -1,0 +1,264 @@
+/* Mahasiswa Pra-Register CSS */
+.mahasiswa-pra-register {
+    .form-section {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        margin-bottom: 1.5rem;
+        padding: 1.5rem;
+    }
+    
+    .form-section h5 {
+        color: #1e293b;
+        margin-bottom: 1rem;
+        font-weight: 600;
+    }
+    
+    .card-hover {
+        transition: all 0.3s ease;
+    }
+    
+    .card-hover:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    
+    .status-badge {
+        font-size: 0.75rem;
+        padding: 0.5rem 0.75rem;
+        border-radius: 6px;
+    }
+    
+    .password-info {
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 6px;
+        padding: 0.75rem;
+        margin-top: 0.5rem;
+    }
+    
+    .progress-indicator {
+        .progress {
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            transition: width 0.3s ease;
+        }
+    }
+}
+
+/* Table styling for mahasiswa list */
+.table-mahasiswa-pra-register {
+    .symbol {
+        &.symbol-40px {
+            width: 40px;
+            height: 40px;
+        }
+        
+        .symbol-label {
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+    }
+    
+    .dropdown {
+        .menu {
+            min-width: 180px;
+            
+            .menu-item {
+                .menu-link {
+                    padding: 0.75rem 1rem;
+                    
+                    &:hover {
+                        background: #f8fafc;
+                    }
+                    
+                    &.text-danger:hover {
+                        background: #fef2f2;
+                        color: #dc2626 !important;
+                    }
+                }
+            }
+        }
+    }
+}
+
+/* Form styling */
+.form-mahasiswa-pra-register {
+    .form-control {
+        &.form-control-lg {
+            font-size: 1rem;
+            padding: 0.875rem 1rem;
+        }
+        
+        &:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.25);
+        }
+    }
+    
+    .form-select {
+        &.form-select-lg {
+            font-size: 1rem;
+            padding: 0.875rem 1rem;
+        }
+        
+        &:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 0.2rem rgba(59, 130, 246, 0.25);
+        }
+    }
+    
+    .form-text {
+        color: #6b7280;
+        font-size: 0.875rem;
+        margin-top: 0.5rem;
+    }
+    
+    .alert {
+        border-radius: 8px;
+        
+        &.alert-light-warning {
+            background: #fef3c7;
+            border-color: #f59e0b;
+            color: #92400e;
+            
+            h4 {
+                color: #92400e;
+            }
+            
+            ul {
+                margin-bottom: 0;
+                
+                li {
+                    margin-bottom: 0.25rem;
+                }
+            }
+        }
+    }
+}
+
+/* Filter section styling */
+.filter-section {
+    .card {
+        &.border {
+            &.border-gray-300 {
+                border-color: #d1d5db !important;
+            }
+        }
+    }
+    
+    .btn {
+        &.btn-primary {
+            background: #3b82f6;
+            border-color: #3b82f6;
+            
+            &:hover {
+                background: #2563eb;
+                border-color: #2563eb;
+            }
+        }
+        
+        &.btn-light-primary {
+            background: #eff6ff;
+            border-color: #dbeafe;
+            color: #3b82f6;
+            
+            &:hover {
+                background: #dbeafe;
+                border-color: #bfdbfe;
+                color: #2563eb;
+            }
+        }
+    }
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .mahasiswa-pra-register {
+        .form-section {
+            padding: 1rem;
+        }
+        
+        .card-title {
+            font-size: 1.25rem;
+        }
+    }
+    
+    .table-mahasiswa-pra-register {
+        font-size: 0.875rem;
+        
+        .dropdown {
+            .menu {
+                min-width: 150px;
+            }
+        }
+    }
+}
+
+/* Animation for loading states */
+.loading-spinner {
+    display: inline-block;
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid #f3f4f6;
+    border-radius: 50%;
+    border-top-color: #3b82f6;
+    animation: spin 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Success/Error state styling */
+.status-success {
+    color: #059669;
+    background: #ecfdf5;
+    border-color: #10b981;
+}
+
+.status-error {
+    color: #dc2626;
+    background: #fef2f2;
+    border-color: #f87171;
+}
+
+.status-warning {
+    color: #d97706;
+    background: #fffbeb;
+    border-color: #f59e0b;
+}
+
+/* Enhanced SweetAlert styling */
+.swal2-popup {
+    &.swal-wide {
+        width: 600px !important;
+        max-width: 90vw;
+    }
+    
+    .swal2-html-container {
+        ul {
+            text-align: left;
+            margin: 1rem 0;
+            
+            li {
+                margin-bottom: 0.5rem;
+                padding-left: 0.5rem;
+            }
+        }
+        
+        .alert {
+            margin: 1rem 0;
+            text-align: left;
+            
+            h6 {
+                margin-bottom: 0.5rem;
+                font-weight: 600;
+            }
+        }
+    }
+}

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Prodi Handler - Perbaikan Final</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; }
+        .info { background-color: #d1ecf1; border-color: #bee5eb; }
+        button { padding: 10px 15px; margin: 5px; background: #007bff; color: white; border: none; border-radius: 3px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+        pre { background: #f8f9fa; padding: 10px; border-radius: 3px; overflow-x: auto; }
+        .field { margin: 10px 0; }
+        label { font-weight: bold; display: inline-block; width: 150px; }
+        input, select { padding: 5px; width: 300px; }
+    </style>
+</head>
+<body>
+    <h1>🔧 Test Prodi Handler - Perbaikan Final</h1>
+    <p><strong>Status:</strong> Semua referensi <code>kode_ps</code> telah dihapus dan diganti dengan <code>kode_prodi</code></p>
+
+    <div class="test-section info">
+        <h3>📋 Test Form Simulation</h3>
+        <div class="field">
+            <label>Pilih Program Studi:</label>
+            <select id="prodi_select">
+                <option value="">-- Pilih Program Studi --</option>
+                <option value="1" data-kode="TI001">TI001 - Teknik Informatika - S1 - UIN Sunan Kalijaga</option>
+                <option value="2" data-kode="SI001">SI001 - Sistem Informasi - S1 - UIN Sunan Kalijaga</option>
+                <option value="3" data-kode="PM001">PM001 - Pendidikan Matematika - S1 - UIN Sunan Kalijaga</option>
+            </select>
+        </div>
+        <button onclick="testProdiSelection()">Test Selection</button>
+    </div>
+
+    <div class="test-section" id="result_section" style="display: none;">
+        <h3>📊 Hasil Test</h3>
+        <div class="field">
+            <label>Program Studi S1:</label>
+            <input type="text" id="prodi_s1_field" readonly>
+        </div>
+        <div class="field">
+            <label>Nama Kampus:</label>
+            <input type="text" id="nama_kampus_field" readonly>
+        </div>
+        <div class="field">
+            <label>Kode PT:</label>
+            <input type="text" id="kode_pt_field" readonly>
+        </div>
+        <div class="field">
+            <label>Kode Prodi:</label>
+            <input type="text" id="kode_prodi_field" readonly>
+        </div>
+        <div class="field">
+            <label>Hidden Fields:</label>
+            <div>
+                <input type="hidden" id="kode_prodi_hidden" name="kode_prodi">
+                <input type="hidden" id="kode_pt_hidden" name="kode_pt">
+                <span id="hidden_values"></span>
+            </div>
+        </div>
+    </div>
+
+    <div class="test-section">
+        <h3>🔗 API Endpoint Test</h3>
+        <button onclick="testApiEndpoint()">Test API /api/prodi/get_by_id/1</button>
+        <div id="api_result"></div>
+    </div>
+
+    <div class="test-section success">
+        <h3>✅ Perbaikan yang Sudah Diterapkan</h3>
+        <ul>
+            <li>✅ Menghapus semua referensi <code>kode_ps</code> dari Model</li>
+            <li>✅ Menghapus <code>kode_ps</code> dari API response Controller</li>
+            <li>✅ Menghapus hidden field <code>kode_ps</code> dari View</li>
+            <li>✅ Mengubah label dari "Kode Program Studi" menjadi "Kode Prodi"</li>
+            <li>✅ Memperbarui JavaScript untuk menggunakan <code>kodeProdiField</code></li>
+            <li>✅ Hidden fields hanya <code>kode_prodi</code> dan <code>kode_pt</code></li>
+        </ul>
+    </div>
+
+    <div class="test-section info">
+        <h3>📝 Database Fields yang Digunakan</h3>
+        <pre>
+Fields yang ADA di database:
+- id (primary key)
+- kode_prodi ✅ 
+- program_studi ✅
+- kampus ✅
+- kode_pt ✅
+- jenjang ✅
+- created_at
+- updated_at
+
+Fields yang TIDAK ADA:
+- kode_ps ❌ (sudah dihapus dari kode)
+        </pre>
+    </div>
+
+    <script>
+        // Mock data untuk testing
+        const mockProdiData = {
+            1: {
+                id: 1,
+                kode_prodi: "TI001",
+                program_studi: "Teknik Informatika",
+                kampus: "UIN Sunan Kalijaga Yogyakarta",
+                kode_pt: "001001",
+                jenjang: "S1"
+            },
+            2: {
+                id: 2,
+                kode_prodi: "SI001", 
+                program_studi: "Sistem Informasi",
+                kampus: "UIN Sunan Kalijaga Yogyakarta",
+                kode_pt: "001001",
+                jenjang: "S1"
+            },
+            3: {
+                id: 3,
+                kode_prodi: "PM001",
+                program_studi: "Pendidikan Matematika", 
+                kampus: "UIN Sunan Kalijaga Yogyakarta",
+                kode_pt: "001001",
+                jenjang: "S1"
+            }
+        };
+
+        function testProdiSelection() {
+            const select = document.getElementById('prodi_select');
+            const selectedId = select.value;
+            
+            if (!selectedId) {
+                alert('Pilih program studi terlebih dahulu!');
+                return;
+            }
+
+            // Simulate API response
+            const prodiData = mockProdiData[selectedId];
+            
+            if (prodiData) {
+                populateFields(prodiData);
+                document.getElementById('result_section').style.display = 'block';
+                
+                // Update hidden values display
+                const hiddenDisplay = document.getElementById('hidden_values');
+                hiddenDisplay.innerHTML = `
+                    <small>
+                        kode_prodi: "${prodiData.kode_prodi}" | 
+                        kode_pt: "${prodiData.kode_pt}"
+                    </small>
+                `;
+            }
+        }
+
+        function populateFields(prodiData) {
+            // Populate visible fields
+            document.getElementById('prodi_s1_field').value = prodiData.program_studi;
+            document.getElementById('nama_kampus_field').value = prodiData.kampus;
+            document.getElementById('kode_pt_field').value = prodiData.kode_pt;
+            document.getElementById('kode_prodi_field').value = prodiData.kode_prodi;
+            
+            // Populate hidden fields
+            document.getElementById('kode_prodi_hidden').value = prodiData.kode_prodi;
+            document.getElementById('kode_pt_hidden').value = prodiData.kode_pt;
+        }
+
+        function testApiEndpoint() {
+            const resultDiv = document.getElementById('api_result');
+            resultDiv.innerHTML = '<p>🔄 Testing API endpoint...</p>';
+            
+            // Simulate API call result
+            setTimeout(() => {
+                const mockApiResponse = {
+                    success: true,
+                    data: mockProdiData[1],
+                    message: "Data prodi berhasil dimuat"
+                };
+                
+                resultDiv.innerHTML = `
+                    <div class="success" style="margin-top: 10px; padding: 10px;">
+                        <h4>✅ API Response (Simulated)</h4>
+                        <pre>${JSON.stringify(mockApiResponse, null, 2)}</pre>
+                        <p><strong>Note:</strong> Field <code>kode_ps</code> sudah tidak ada dalam response!</p>
+                    </div>
+                `;
+            }, 1000);
+        }
+    </script>
+</body>
+</html>

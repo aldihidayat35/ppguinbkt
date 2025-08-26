@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Import Mahasiswa</title>
+</head>
+<body>
+    <h2>Test Import Mahasiswa Pra-Register</h2>
+    
+    <form action="http://localhost:8000/MahasiswaPraRegister/import_process" method="post" enctype="multipart/form-data">
+        <div>
+            <label for="import_file">File CSV/Excel:</label><br>
+            <input type="file" name="import_file" id="import_file" accept=".csv,.xlsx,.xls" required>
+        </div>
+        <br>
+        
+        <div>
+            <label>Mode Import:</label><br>
+            <input type="radio" name="import_mode" value="insert" id="mode_insert" checked>
+            <label for="mode_insert">Insert Only (Skip duplikat)</label><br>
+            
+            <input type="radio" name="import_mode" value="update" id="mode_update">
+            <label for="mode_update">Insert & Update</label>
+        </div>
+        <br>
+        
+        <button type="submit">Import Data</button>
+    </form>
+    
+    <hr>
+    
+    <h3>Test File:</h3>
+    <p><a href="test_import_mahasiswa.csv" download>Download test_import_mahasiswa.csv</a></p>
+    
+    <h3>Template:</h3>
+    <p><a href="http://localhost:8000/MahasiswaPraRegister/download_template">Download Template</a></p>
+</body>
+</html>

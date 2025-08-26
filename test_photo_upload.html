@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Photo Upload Validation</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-md-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h5 class="mb-0">Test Upload Photo dan Dokumen</h5>
+                    </div>
+                    <div class="card-body">
+                        <form id="testForm">
+                            <div class="mb-3">
+                                <label for="photo" class="form-label">Upload Pas Foto <span class="text-danger">*</span></label>
+                                <input type="file" class="form-control" name="photo" id="photo" required 
+                                       accept="image/jpeg,image/jpg,image/png,image/gif">
+                                <div class="form-text">Format: JPG, PNG, GIF. Maksimal 9MB.</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="ijazah" class="form-label">Upload Ijazah <span class="text-danger">*</span></label>
+                                <input type="file" class="form-control" name="ijazah" id="ijazah" required 
+                                       accept="application/pdf">
+                                <div class="form-text">Format: PDF. Maksimal 5MB.</div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label for="transkrip" class="form-label">Upload Transkrip <span class="text-danger">*</span></label>
+                                <input type="file" class="form-control" name="transkrip" id="transkrip" required 
+                                       accept="application/pdf">
+                                <div class="form-text">Format: PDF. Maksimal 5MB.</div>
+                            </div>
+
+                            <button type="submit" class="btn btn-primary">Test Validasi</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class TestUploadValidation {
+            constructor() {
+                this.form = document.getElementById('testForm');
+                this.setupValidation();
+                this.setupSubmit();
+            }
+
+            setupValidation() {
+                // File upload validation for all file inputs
+                const fileInputs = this.form.querySelectorAll('input[type="file"]');
+                fileInputs.forEach(input => {
+                    input.addEventListener('change', (e) => {
+                        if (e.target.name === 'photo') {
+                            this.validatePhotoUpload(e.target);
+                        } else {
+                            this.validateDocumentUpload(e.target);
+                        }
+                    });
+                });
+            }
+
+            setupSubmit() {
+                this.form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.validateForm();
+                });
+            }
+
+            validateForm() {
+                const requiredFields = this.form.querySelectorAll('input[required]');
+                let isValid = true;
+                let errors = [];
+
+                requiredFields.forEach(field => {
+                    this.clearFieldError(field);
+                    
+                    if (!this.isFieldValid(field)) {
+                        isValid = false;
+                        this.showFieldError(field);
+                        errors.push(`${field.labels[0].textContent} belum diisi`);
+                    }
+                });
+
+                if (isValid) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Validasi Berhasil!',
+                        text: 'Semua file telah diupload dengan format yang benar.',
+                        confirmButtonText: 'OK'
+                    });
+                } else {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Validasi Gagal!',
+                        html: 'Masalah yang ditemukan:<br>• ' + errors.join('<br>• '),
+                        confirmButtonText: 'OK'
+                    });
+                }
+            }
+
+            isFieldValid(field) {
+                if (field.type === 'file') {
+                    return this.validateFileUpload(field);
+                }
+                return field.value.trim() !== '';
+            }
+
+            validateFileUpload(field) {
+                if (field.files.length === 0) {
+                    return false;
+                }
+
+                const file = field.files[0];
+                const isPhotoField = field.name === 'photo';
+                
+                if (isPhotoField) {
+                    const maxPhotoSize = 9 * 1024 * 1024; // 9MB
+                    const allowedPhotoTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+                    
+                    if (!allowedPhotoTypes.includes(file.type)) {
+                        this.showFileError(field, 'Hanya file gambar yang diizinkan (JPG, PNG, GIF)');
+                        return false;
+                    }
+                    
+                    if (file.size > maxPhotoSize) {
+                        this.showFileError(field, 'Ukuran foto maksimal 9MB');
+                        return false;
+                    }
+                } else {
+                    const maxDocSize = 5 * 1024 * 1024; // 5MB
+                    
+                    if (file.type !== 'application/pdf') {
+                        this.showFileError(field, 'Hanya file PDF yang diizinkan untuk dokumen');
+                        return false;
+                    }
+                    
+                    if (file.size > maxDocSize) {
+                        this.showFileError(field, 'Ukuran file maksimal 5MB');
+                        return false;
+                    }
+                }
+
+                this.clearFieldError(field);
+                return true;
+            }
+
+            validatePhotoUpload(input) {
+                const file = input.files[0];
+                
+                if (!file) return;
+
+                const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif'];
+                const maxSize = 9 * 1024 * 1024; // 9MB
+
+                if (!allowedTypes.includes(file.type)) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Tipe File Tidak Valid',
+                        text: 'Gunakan format: JPG, JPEG, PNG, atau GIF'
+                    });
+                    input.value = '';
+                    return false;
+                }
+
+                if (file.size > maxSize) {
+                    Swal.fire({
+                        icon: 'error', 
+                        title: 'File Terlalu Besar',
+                        text: 'Ukuran file maksimal 9MB'
+                    });
+                    input.value = '';
+                    return false;
+                }
+
+                // Show success
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Photo Berhasil Diupload!',
+                    text: `File: ${file.name} (${(file.size/1024/1024).toFixed(2)} MB)`,
+                    timer: 2000,
+                    showConfirmButton: false
+                });
+
+                return true;
+            }
+
+            validateDocumentUpload(input) {
+                if (input.files.length === 0) return;
+
+                const file = input.files[0];
+                const maxSize = 5 * 1024 * 1024; // 5MB
+
+                if (file.type !== 'application/pdf') {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Tipe File Tidak Valid',
+                        text: 'Hanya file PDF yang diizinkan untuk dokumen',
+                        confirmButtonText: 'OK'
+                    });
+                    input.value = '';
+                    return false;
+                }
+
+                if (file.size > maxSize) {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'File Terlalu Besar',
+                        text: 'Ukuran file maksimal 5MB',
+                        confirmButtonText: 'OK'
+                    });
+                    input.value = '';
+                    return false;
+                }
+
+                // Show success
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Dokumen Berhasil Diupload!',
+                    text: `File: ${file.name} (${(file.size/1024/1024).toFixed(2)} MB)`,
+                    timer: 2000,
+                    showConfirmButton: false
+                });
+
+                this.clearFieldError(input);
+                input.classList.add('is-valid');
+                
+                return true;
+            }
+
+            showFieldError(field) {
+                field.classList.add('is-invalid');
+                
+                let errorMsg = field.parentNode.querySelector('.invalid-feedback');
+                if (!errorMsg) {
+                    errorMsg = document.createElement('div');
+                    errorMsg.className = 'invalid-feedback';
+                    field.parentNode.appendChild(errorMsg);
+                }
+
+                if (field.type === 'file') {
+                    errorMsg.textContent = 'File wajib diupload';
+                } else {
+                    errorMsg.textContent = 'Field ini wajib diisi';
+                }
+            }
+
+            showFileError(field, message) {
+                field.classList.add('is-invalid');
+                
+                let errorMsg = field.parentNode.querySelector('.invalid-feedback');
+                if (!errorMsg) {
+                    errorMsg = document.createElement('div');
+                    errorMsg.className = 'invalid-feedback';
+                    field.parentNode.appendChild(errorMsg);
+                }
+                
+                errorMsg.textContent = message;
+            }
+
+            clearFieldError(field) {
+                field.classList.remove('is-invalid', 'is-valid');
+                const errorMsg = field.parentNode.querySelector('.invalid-feedback');
+                if (errorMsg) {
+                    errorMsg.remove();
+                }
+            }
+        }
+
+        // Initialize when DOM is ready
+        document.addEventListener('DOMContentLoaded', function() {
+            new TestUploadValidation();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Perbaikan Generate NIM - Filter Batch Aktif</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; line-height: 1.6; }
+        .container { max-width: 900px; margin: 0 auto; }
+        .status-box { padding: 15px; margin: 15px 0; border-radius: 8px; border-left: 5px solid; }
+        .success { background: #e8f5e8; border-color: #28a745; color: #155724; }
+        .warning { background: #fff3cd; border-color: #ffc107; color: #856404; }
+        .error { background: #f8d7da; border-color: #dc3545; color: #721c24; }
+        .info { background: #d1ecf1; border-color: #17a2b8; color: #0c5460; }
+        .code { background: #f4f4f4; padding: 10px; border-radius: 5px; font-family: monospace; margin: 10px 0; }
+        .btn { padding: 10px 20px; margin: 5px; border: none; border-radius: 5px; cursor: pointer; text-decoration: none; display: inline-block; }
+        .btn-primary { background: #007bff; color: white; }
+        .btn-success { background: #28a745; color: white; }
+        h1, h2, h3 { color: #333; }
+        .checklist { list-style-type: none; padding: 0; }
+        .checklist li { padding: 5px 0; }
+        .checklist li::before { content: "✅ "; color: #28a745; font-weight: bold; }
+        .feature-box { border: 2px solid #007bff; border-radius: 8px; padding: 20px; margin: 20px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Perbaikan Generate NIM - Filter Batch Aktif</h1>
+        
+        <div class="status-box success">
+            <h2>✅ FITUR BERHASIL DIPERBAIKI!</h2>
+            <p>Fitur Generate NIM sekarang sudah bekerja dengan filter batch aktif. Hanya mahasiswa pada tahun ajar dan batch yang sedang aktif yang akan terpengaruh oleh proses generate NIM.</p>
+        </div>
+
+        <h2>🔧 Perubahan yang Telah Dilakukan:</h2>
+        
+        <div class="feature-box">
+            <h3>1. Controller (`Mahasiswa.php`)</h3>
+            
+            <h4>📝 Method `generate_nim()` - UPDATED:</h4>
+            <ul class="checklist">
+                <li>Menghapus dependency pada parameter `$tahun`</li>
+                <li>Menggunakan konfigurasi aktif dari `Batch_model->get_active_configuration()`</li>
+                <li>Validasi konfigurasi aktif sebelum proses</li>
+                <li>Memanggil method baru `generate_nim_filtered()` di model</li>
+                <li>Feedback yang informatif dengan nama batch dan jumlah mahasiswa</li>
+                <li>Error handling yang robust</li>
+            </ul>
+
+            <h4>📝 Method `delete_all_nim()` - UPDATED:</h4>
+            <ul class="checklist">
+                <li>Sama seperti generate_nim, menggunakan filter batch aktif</li>
+                <li>Memanggil method baru `delete_all_nim_filtered()` di model</li>
+                <li>Feedback yang spesifik tentang batch yang terpengaruh</li>
+            </ul>
+        </div>
+
+        <div class="feature-box">
+            <h3>2. Model (`Mahasiswa_model.php`)</h3>
+            
+            <h4>📝 Method Baru `generate_nim_filtered($tahun_ajar_id, $batch_id)`:</h4>
+            <ul class="checklist">
+                <li>Filter mahasiswa berdasarkan tahun_ajar_id dan batch_id</li>
+                <li>Hanya proses mahasiswa dengan status 'Telah Registrasi'</li>
+                <li>Skip mahasiswa yang sudah punya NIM</li>
+                <li>Generate NIM berurutan dengan pattern yang konsisten</li>
+                <li>Return informasi success/error dan jumlah yang diproses</li>
+            </ul>
+
+            <h4>📝 Method Baru `delete_all_nim_filtered($tahun_ajar_id, $batch_id)`:</h4>
+            <ul class="checklist">
+                <li>Delete NIM hanya untuk mahasiswa pada batch aktif</li>
+                <li>Hitung jumlah yang terpengaruh sebelum delete</li>
+                <li>Return informasi hasil operasi</li>
+            </ul>
+
+            <h4>📝 Method Helper `get_next_nim_counter()`:</h4>
+            <ul class="checklist">
+                <li>Mencari NIM terakhir untuk batch yang sama</li>
+                <li>Generate counter yang tepat untuk NIM berikutnya</li>
+                <li>Mencegah duplikasi NIM</li>
+            </ul>
+        </div>
+
+        <div class="feature-box">
+            <h3>3. View (`index.php`)</h3>
+            
+            <h4>📝 Form Generate/Delete NIM - UPDATED:</h4>
+            <ul class="checklist">
+                <li>Menghapus input field `tahun` (tidak diperlukan lagi)</li>
+                <li>Disable tombol jika tidak ada konfigurasi aktif</li>
+                <li>Menampilkan info batch aktif di samping tombol</li>
+                <li>Visual feedback untuk status konfigurasi</li>
+            </ul>
+
+            <h4>📝 JavaScript Konfirmasi - NEW:</h4>
+            <ul class="checklist">
+                <li>Konfirmasi yang informatif dengan info batch aktif</li>
+                <li>Pesan yang jelas bahwa batch lain tidak terpengaruh</li>
+                <li>Loading state saat memproses</li>
+                <li>Handling untuk kedua fitur (Generate & Delete NIM)</li>
+            </ul>
+        </div>
+
+        <h2>🎯 Fitur yang Berhasil Diimplementasikan:</h2>
+        
+        <div class="status-box info">
+            <h3>🔒 Keamanan Data</h3>
+            <ul>
+                <li><strong>Filter Batch Aktif:</strong> Hanya mahasiswa pada tahun ajar dan batch yang sedang aktif yang terpengaruh</li>
+                <li><strong>Perlindungan Data:</strong> Mahasiswa pada batch lain tetap aman</li>
+                <li><strong>Validasi Status:</strong> Hanya mahasiswa dengan status 'Telah Registrasi' yang diproses</li>
+                <li><strong>Prevent Overwrite:</strong> Mahasiswa yang sudah punya NIM tidak akan di-generate ulang</li>
+            </ul>
+        </div>
+
+        <div class="status-box success">
+            <h3>✨ User Experience</h3>
+            <ul>
+                <li><strong>Info Batch Aktif:</strong> Tombol menampilkan batch yang akan terpengaruh</li>
+                <li><strong>Konfirmasi Jelas:</strong> Dialog konfirmasi dengan info spesifik</li>
+                <li><strong>Feedback Akurat:</strong> Notifikasi dengan jumlah mahasiswa yang diproses</li>
+                <li><strong>Auto-disable:</strong> Fitur disabled jika tidak ada konfigurasi aktif</li>
+                <li><strong>Loading State:</strong> Indikator proses sedang berjalan</li>
+            </ul>
+        </div>
+
+        <h2>📊 Logic Generate NIM:</h2>
+        <div class="code">
+<strong>Filter Mahasiswa:</strong>
+• tahun_ajar_id = active_config.tahun_ajar_id
+• batch_id = active_config.batch_id  
+• status = 'Telah Registrasi'
+• nim IS NULL OR nim = ''
+
+<strong>Pattern NIM:</strong>
+• Format: [KODE_PRODI][ANGKATAN][COUNTER]
+• Contoh: 21124001, 21124002, 21124003, dst.
+
+<strong>Urutan Generate:</strong>
+1. Cari NIM terakhir untuk batch yang sama
+2. Mulai counter dari nomor berikutnya
+3. Generate berurutan berdasarkan nama (ASC)
+4. Skip jika NIM sudah ada (prevent duplicate)
+        </div>
+
+        <h2>🧪 Test & Verifikasi:</h2>
+        <div style="margin: 20px 0;">
+            <a href="test_generate_nim.php" class="btn btn-primary" target="_blank">📊 Test Generate NIM</a>
+            <a href="test_update_status_massal.php" class="btn btn-success" target="_blank">🔧 Test Status Massal</a>
+            <a href="index.php/mahasiswa" class="btn btn-primary" target="_blank">🚀 Test di Aplikasi</a>
+        </div>
+
+        <h2>🚀 Status Akhir:</h2>
+        <div class="status-box success">
+            <h3>✅ FITUR GENERATE NIM BERHASIL DIPERBAIKI!</h3>
+            <ul class="checklist">
+                <li>Generate NIM bekerja dengan filter batch aktif</li>
+                <li>Hanya mempengaruhi mahasiswa pada batch yang sedang aktif</li>
+                <li>Mahasiswa pada batch lain tetap aman dan tidak terpengaruh</li>
+                <li>NIM di-generate dengan pattern yang konsisten</li>
+                <li>UI informatif dengan konfirmasi yang jelas</li>
+                <li>Error handling yang robust</li>
+                <li>Delete NIM juga mengikuti aturan yang sama</li>
+            </ul>
+        </div>
+
+        <div style="margin-top: 30px; padding: 20px; background: #f8f9fa; border-radius: 8px;">
+            <h3>📝 Ringkasan:</h3>
+            <p>Fitur <strong>Generate NIM</strong> dan <strong>Delete All NIM</strong> sekarang sudah bekerja dengan filter batch aktif sesuai permintaan Anda. Kedua fitur ini hanya akan mempengaruhi mahasiswa pada tahun ajar dan batch yang sedang diaktifkan oleh admin.</p>
+            
+            <p><strong>Mahasiswa pada batch lain tidak akan terpengaruh sama sekali.</strong></p>
+            
+            <p>Fitur ini sejalan dengan aturan yang sama seperti pada Update Status Massal yang telah diperbaiki sebelumnya.</p>
+        </div>
+    </div>
+</body>
+</html>

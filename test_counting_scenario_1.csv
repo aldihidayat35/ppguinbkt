@@ -1,0 +1,11 @@
+Kampus,Kode PT,Program Studi,Jenjang,Kode Prodi
+"UIN Test 1","001001","Program Studi A","S1","TEST001"
+"UIN Test 2","001002","Program Studi B","S1","TEST002"
+"UIN Test 3","001003","Program Studi C","S1","TEST003"
+"UIN Test 4","001004","Program Studi D","S1","TEST004"
+"UIN Test 5","001005","Program Studi E","S1","TEST005"
+"UIN Updated 1","001001","Program Studi A Updated","S1","TI001"
+"UIN Updated 2","001002","Program Studi B Updated","S1","SI001"
+"UIN Updated 3","001003","Program Studi C Updated","S1","PAI001"
+"","001004","Program Studi Invalid","S1","TEST006"
+"UIN Test 6","001005","","S1","TEST007"

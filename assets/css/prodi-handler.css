@@ -1,0 +1,108 @@
+/* Prodi Handler Styling */
+
+/* Loading states */
+.prodi-loading {
+    position: relative;
+    pointer-events: none;
+}
+
+.prodi-loading::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    width: 16px;
+    height: 16px;
+    border: 2px solid #f3f3f3;
+    border-top: 2px solid #3498db;
+    border-radius: 50%;
+    animation: prodi-spin 1s linear infinite;
+    transform: translateY(-50%);
+}
+
+@keyframes prodi-spin {
+    0% { transform: translateY(-50%) rotate(0deg); }
+    100% { transform: translateY(-50%) rotate(360deg); }
+}
+
+/* Success states */
+.prodi-success {
+    border-color: #28a745 !important;
+    background-color: rgba(40, 167, 69, 0.1);
+}
+
+.prodi-success:focus {
+    border-color: #28a745 !important;
+    box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+}
+
+/* Error states */
+.prodi-error {
+    border-color: #dc3545 !important;
+    background-color: rgba(220, 53, 69, 0.1);
+}
+
+.prodi-error:focus {
+    border-color: #dc3545 !important;
+    box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+}
+
+/* Auto-fill notification */
+#prodi_auto_fill_info {
+    margin-top: 10px;
+}
+
+#prodi_auto_fill_info .alert {
+    border-radius: 8px;
+    border: none;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* Search results info */
+#prodi_search_results_info {
+    margin-top: 5px;
+    color: #6c757d;
+    font-size: 0.875rem;
+}
+
+/* Readonly field styling */
+input[readonly].prodi-success,
+select[readonly].prodi-success {
+    background-color: rgba(40, 167, 69, 0.05);
+    cursor: not-allowed;
+}
+
+/* Prodi section styling */
+.prodi-section {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 20px;
+    margin: 15px 0;
+}
+
+.prodi-section-title {
+    color: #495057;
+    font-weight: 600;
+    margin-bottom: 15px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.prodi-section-title i {
+    color: #007bff;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .prodi-section {
+        padding: 15px;
+        margin: 10px 0;
+    }
+    
+    .prodi-loading::after {
+        width: 14px;
+        height: 14px;
+        right: 8px;
+    }
+}

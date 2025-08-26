@@ -1,0 +1,6 @@
+Kampus,Kode PT,Program Studi,Jenjang,Kode Prodi
+"UIN New 1","002001","New Program A","S1","NEW001"
+"UIN New 2","002002","New Program B","S1","NEW002"
+"UIN New 3","002003","New Program C","S1","NEW003"
+"UIN Existing 1","002001","Existing Program Updated","S1","TI001"
+"UIN Existing 2","002002","Existing Program Updated","S1","SI001"

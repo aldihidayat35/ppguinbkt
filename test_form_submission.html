@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Form Submission</title>
+</head>
+<body>
+    <h2>Test Program Studi Form Submission</h2>
+    
+    <form action="/uinbkt.smartppg.com/mahasiswa/create_user" method="POST">
+        <!-- Basic required fields -->
+        <p>NIK: <input type="text" name="nik" value="1234567890123456" required></p>
+        <p>Nomor Akun: <input type="text" name="nomor_akun_siaga_npk" value="12345" required></p>
+        <p>Kategori PPG: <input type="text" name="kategori_ppg" value="Test Category" required></p>
+        <p>Nama: <input type="text" name="nama" value="Test User" required></p>
+        <p>Tempat Lahir: <input type="text" name="tempat_lahir" value="Jakarta" required></p>
+        <p>Tanggal Lahir: <input type="date" name="tanggal_lahir" value="1990-01-01" required></p>
+        <p>Alamat: <input type="text" name="alamat" value="Test Address" required></p>
+        <p>Jenis Tempat Mengajar: <input type="text" name="jenis_tempat_mengajar" value="SD/MI" required></p>
+        <p>Nama Sekolah: <input type="text" name="nama_sekolah" value="Test School" required></p>
+        <p>Email: <input type="email" name="email" value="test@example.com" required></p>
+        <p>Nomor HP: <input type="text" name="nomor_hp" value="081234567890" required></p>
+        <p>Status Pernikahan: <input type="text" name="status_pernikahan" value="Menikah" required></p>
+        <p>Tahun Lulus Pretest: <input type="text" name="tahun_lulus_pretest" value="2023" required></p>
+        <p>Mapel Diampu: <input type="text" name="mapel_diampu" value="Matematika" required></p>
+        <p>Status Kepegawaian: <input type="text" name="status_kepegawaian" value="PNS" required></p>
+        <p>TMT Mengajar: <input type="date" name="tmt_mengajar" value="2020-01-01" required></p>
+        <p>Lama Mengajar: <input type="number" name="lama_mengajar" value="5" required></p>
+        <p>Nama Ayah: <input type="text" name="nama_ayah" value="Test Father" required></p>
+        <p>Nama Ibu: <input type="text" name="nama_ibu" value="Test Mother" required></p>
+        
+        <!-- Program Studi related fields -->
+        <h3>Program Studi Data</h3>
+        <p>Program Studi S1: <input type="text" name="prodi_s1" value="Pendidikan Matematika" required></p>
+        <p>Nama Kampus: <input type="text" name="nama_kampus" value="Universitas Test" required></p>
+        <p>Kode Prodi: <input type="text" name="kode_prodi" value="12345" required></p>
+        <p>Kode PT: <input type="text" name="kode_pt" value="67890" required></p>
+        <p>Kode Kecamatan: <input type="text" name="kode_kec" value="11111" required></p>
+        
+        <!-- Document links (required) -->
+        <h3>Documents</h3>
+        <p>Scan Ijazah S1: <input type="text" name="scan_ijazah_s1" value="https://drive.google.com/file/d/1test/view" required></p>
+        <p>Scan SK Mengajar: <input type="text" name="scan_sk_mengajar" value="https://drive.google.com/file/d/2test/view" required></p>
+        <p>Scan Pakta Integritas: <input type="text" name="scan_pakta_integritas" value="https://drive.google.com/file/d/3test/view" required></p>
+        <p>Foto KTP: <input type="text" name="foto_ktp" value="https://drive.google.com/file/d/4test/view" required></p>
+        
+        <button type="submit">Submit Test</button>
+    </form>
+    
+    <h3>Debug Info</h3>
+    <p>This form will test if the prodi_s1, nama_kampus, kode_prodi, and kode_pt fields are properly saved to the database.</p>
+</body>
+</html>
